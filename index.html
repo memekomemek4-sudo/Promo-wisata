@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Ambil Foto & Kirim ke WhatsApp</title>
+</head>
+<body>
+  <h2>Ambil Foto + Lokasi</h2>
+  <input type="file" accept="image/*" capture="environment" id="foto"><br><br>
+  <button onclick="kirim()">Kirim ke WhatsApp</button>
+  <p id="status"></p>
+
+  <script>
+    async function kirim() {
+      const status = document.getElementById('status');
+      status.innerText = "Mengambil lokasi...";
+      if (!navigator.geolocation) {
+        status.innerText = "Geolocation tidak didukung";
+        return;
+      }
+
+      // ambil lokasi
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        const maps = `https://www.google.com/maps?q=${lat},${lon}`;
+
+        // ambil file foto
+        const fileInput = document.getElementById('foto');
+        if (!fileInput.files[0]) {
+          alert("Silakan ambil foto dulu!");
+          return;
+        }
+
+        // karena tidak bisa kirim file otomatis lewat wa.me, kita buat teks + link gambar
+        const foto = fileInput.files[0];
+        const fotoUrl = URL.createObjectURL(foto); // sementara, untuk preview
+
+        const pesan = `Halo! Ini hasil laporan:\n📸 Foto: (lihat di bawah)\n📍 Lokasi: ${maps}`;
+        const noTujuan = "6285624204060"; // GANTI dengan nomor WhatsApp tujuan
+        const linkWA = `https://wa.me/${noTujuan}?text=${encodeURIComponent(pesan)}`;
+
+        status.innerHTML = `
+          <p>✅ Data siap dikirim.</p>
+          <p><img src="${fotoUrl}" width="200"><br>
+          <a href="${linkWA}" target="_blank">Klik untuk kirim via WhatsApp</a></p>
+        `;
+      }, (err) => {
+        status.innerText = "Gagal ambil lokasi: " + err.message;
+      });
+    }
+  </script>
+</body>
+</html>
